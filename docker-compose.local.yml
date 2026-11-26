@@ -1,0 +1,38 @@
+# docker-compose.local.yml
+
+volumes:
+  mariadb_data: {}
+  mariadb_backups: {}
+
+services:
+  database:
+    image: ghcr.io/fifoa-labs/mariadb:12.3.3
+    container_name: database_mariadb1
+    restart: always
+
+    ports:
+      # Expose MariaDB only on localhost.
+      # Host: 127.0.0.1:33071 → Container: 3306
+      - "127.0.0.1:33071:3306"
+
+    volumes:
+      # Persistent data directory
+      - mariadb_data:/var/lib/mysql
+
+      # Backups directory used by backup/restore scripts
+      - mariadb_backups:/backups
+
+    # .env must define at least:
+    #   MARIADB_ROOT_PASSWORD
+    #   MARIADB_DATABASE
+    #   MARIADB_USER
+    #   MARIADB_PASSWORD
+    env_file: "${DB_ENV_FILE:-.env}"
+
+    # Optional MariaDB server configuration
+    command:
+      [
+        "mariadbd",
+        "--character-set-server=utf8mb4",
+        "--collation-server=utf8mb4_unicode_ci"
+      ]

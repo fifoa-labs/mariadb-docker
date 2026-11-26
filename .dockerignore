@@ -1,0 +1,15 @@
+.git
+.env
+.envs
+*.sql
+*.sql.gz
+*.bak
+*.dump
+*.pem
+*.key
+__pycache__
+.pytest_cache
+.artifacts
+
+!mariadb/insights/insights_readonly_baseline.sql
+!mariadb/initdb/create_insights_role.sql

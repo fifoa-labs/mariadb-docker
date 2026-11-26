@@ -1,0 +1,31 @@
+name: Validate mariadb
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: python3 tools/check.py
+      - run: DB_ENV_FILE=.env.example docker compose --env-file .env.example -f docker-compose.local.yml config --quiet
+
+  integration:
+    if: github.event_name != 'push'
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["10", "11", "12"]
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: make build-mariadb-${{ matrix.version }}
+      - run: make test-mariadb-${{ matrix.version }}
+      - run: make test-mariadb-interop-${{ matrix.version }}

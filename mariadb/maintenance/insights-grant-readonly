@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# mariadb/maintenance/insights-grant-readonly
+#
+# Apply the MariaDB insights_readonly_baseline.sql to one or more databases.
+#
+# Usage:
+#   insights-grant-readonly my_app_db
+#   insights-grant-readonly db1 db2 db3
+#
+# Env vars:
+#   MARIADB_HOST       (optional, default: 127.0.0.1)
+#   MARIADB_PORT       (optional, default: 3306)
+#   MARIADB_USER       (required; must have GRANT privileges)
+#   MARIADB_PASSWORD   (required)
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=/dev/null
+source "${SCRIPT_DIR}/_sourced/messages.sh"
+
+MARIADB_HOST="${MARIADB_HOST:-127.0.0.1}"
+MARIADB_PORT="${MARIADB_PORT:-3306}"
+
+: "${MARIADB_USER:?MARIADB_USER is required}"
+: "${MARIADB_PASSWORD:?MARIADB_PASSWORD is required}"
+
+if [[ "$#" -lt 1 ]]; then
+    message_error "Usage: insights-grant-readonly <db1> [db2 ...]"
+    exit 1
+fi
+
+INSIGHTS_BASELINE_PATH="/usr/local/share/insights/insights_readonly_baseline.sql"
+
+if [[ ! -f "${INSIGHTS_BASELINE_PATH}" ]]; then
+    message_error "Insights baseline SQL not found at: ${INSIGHTS_BASELINE_PATH}"
+    exit 1
+fi
+
+export MARIADB_PWD="${MARIADB_PASSWORD}"
+
+for db in "$@"; do
+    message_welcome "Applying insights read-only baseline to database: ${db}"
+    message_info "Host: ${MARIADB_HOST}:${MARIADB_PORT}"
+    message_info "Baseline: ${INSIGHTS_BASELINE_PATH}"
+
+    mariadb \
+      --host="${MARIADB_HOST}" \
+      --port="${MARIADB_PORT}" \
+      --user="${MARIADB_USER}" \
+      --database="${db}" \
+      < "${INSIGHTS_BASELINE_PATH}"
+
+    message_success "Insights read-only baseline applied to database: ${db}"
+done
+
+unset MARIADB_PWD
