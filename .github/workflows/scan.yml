@@ -1,0 +1,24 @@
+name: Scan MariaDB candidates
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  scan:
+    strategy:
+      fail-fast: false
+      matrix:
+        major: ["10", "11", "12"]
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: make build-mariadb-${{ matrix.major }}
+      - name: Scan the native candidate archive
+        env:
+          MAJOR: ${{ matrix.major }}
+        run: |
+          image=$(python3 -c 'import sys; from tools.images import tag; print(tag(sys.argv[1]))' "$MAJOR")
+          docker save "$image" -o "$RUNNER_TEMP/mariadb.tar"
+          docker run --rm -v "$RUNNER_TEMP/mariadb.tar:/work/mariadb.tar:ro" \
+            aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+            image --input /work/mariadb.tar --scanners vuln --severity HIGH,CRITICAL

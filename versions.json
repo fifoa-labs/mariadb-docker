@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "engine": "mariadb",
+  "image_repository": "ghcr.io/fifoa-labs/mariadb",
+  "default_major": "12",
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "versions": {
+    "10": {
+      "version": "10.11.19",
+      "base_image": "mariadb:10.11.19@sha256:e5fe75b2b9de0eb9f6f9a4d9c97272fb3a7480e389ccd487a786bab2a12cc0d7",
+      "dockerfile": "mariadb/Dockerfile",
+      "legacy_image": "huydbui/mariadb:10.11.19"
+    },
+    "11": {
+      "version": "11.8.9",
+      "base_image": "mariadb:11.8.9@sha256:e1d5495f445654134f226f55a41ce0da227116f6f27f283101f405c794d841fc",
+      "dockerfile": "mariadb/Dockerfile",
+      "legacy_image": "huydbui/mariadb:11.8.9"
+    },
+    "12": {
+      "version": "12.3.3",
+      "base_image": "mariadb:12.3.3@sha256:4aaf88b3106382c8c18e49f0cec60267be618fc22f858c4503afb2a2555afed3",
+      "dockerfile": "mariadb/Dockerfile",
+      "legacy_image": "huydbui/mariadb:12.3.3"
+    }
+  }
+}

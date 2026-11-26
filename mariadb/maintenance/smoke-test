@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Removed: the historical smoke test dropped whichever production DB was configured.
+echo 'Refusing an in-place destructive smoke test. Use make test-mariadb-10 (disposable Docker volumes).' >&2
+exit 2
